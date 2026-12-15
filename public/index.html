@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Moksha Patam: The Game of Virtues and Vices</title>
+<meta name="claude:search" content="A browser board game based on Moksha Patam, the old Indian game that became Snakes and Ladders. Two to four players roll a 3D dice on a hand-painted board where ladders are virtues and snakes are vices, and landing on a snake asks which virtue overcomes that vice. Ornate maroon-and-gold board with illustrated cobras, golden ladders and glowing tokens.">
+<meta name="description" content="Moksha Patam: the original Indian game of virtues and vices, multiplayer in the browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%235a1414'/%3E%3Cpath d='M32 12c6 8 6 18 0 26c-6-8-6-18 0-26z' fill='%23f2c14e'/%3E%3Cpath d='M32 38c-10-2-16-10-16-18c8 2 14 8 16 18zM32 38c10-2 16-10 16-18c-8 2-14 8-16 18z' fill='%23f6a04d'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cinzel@5/700.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="app" class="hidden">
+  <main id="board-wrap">
+    <canvas id="board" aria-label="Moksha Patam board"></canvas>
+    <div id="tip" class="tip hidden"></div>
+    <div id="quiz" class="quiz hidden" role="dialog" aria-live="polite">
+      <div class="qcard">
+        <div class="qhead"><span id="q-dev" class="qdev"></span><span id="q-name" class="qname"></span><span id="q-en" class="qen"></span></div>
+        <div id="q-about" class="qabout"></div>
+        <div id="q-ask" class="qask"></div>
+        <div id="q-opts" class="qopts"></div>
+        <div class="qbar"><div id="q-bar"></div></div>
+        <div id="q-foot" class="qfoot"></div>
+      </div>
+    </div>
+    <div id="toast" class="toast"></div>
+  </main>
+  <aside id="panel">
+    <div class="brand"><span class="bdev">मोक्ष पटम्</span><span class="ben">Moksha Patam</span></div>
+    <div id="turn" class="turn">
+      <svg class="ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" class="ring-bg"/><circle id="ring" cx="22" cy="22" r="19" class="ring-fg"/></svg>
+      <span id="turn-dot" class="turn-dot"></span>
+      <div class="turn-text"><div id="turn-name">Get ready</div><div id="turn-sub">The seekers gather…</div></div>
+    </div>
+    <div class="dice-zone">
+      <div id="dice" class="dice" aria-label="Dice"></div>
+      <div class="roll-col">
+        <button id="btn-roll" class="primary" disabled>Roll the dice</button>
+        <div class="hint"><kbd>Space</kbd> to roll · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> to answer</div>
+      </div>
+    </div>
+    <ul id="plist" class="plist"></ul>
+    <div class="log-title">Journey</div>
+    <ol id="log" class="log"></ol>
+    <details class="legend">
+      <summary>Virtues and vices on this board</summary>
+      <div id="legend"></div>
+    </details>
+  </aside>
+</div>
+<button id="mute" title="Sound on/off" aria-label="Sound on or off">🔊</button>
+
+<div id="screen-home" class="screen">
+  <div class="card home">
+    <div class="lotus-mark" aria-hidden="true"></div>
+    <div class="logo-dev">मोक्ष पटम्</div>
+    <h1>Moksha Patam</h1>
+    <div class="tag">The game of virtues and vices · 2 to 4 players</div>
+    <p class="intro">Long before it was called Snakes &amp; Ladders, Indian families played <b>Moksha Patam</b>: ladders are virtues that lift you, snakes are vices that pull you down, and the last square is liberation. Here, when a vice catches you, name the virtue that overcomes it.</p>
+    <label for="in-name">Your name</label>
+    <input id="in-name" maxlength="16" placeholder="Enter your name" autocomplete="nickname">
+    <div class="online-only">
+      <div class="row"><button id="btn-create" class="primary">Create Room</button></div>
+      <div class="row"><input id="in-code" maxlength="4" placeholder="CODE" autocomplete="off"><button id="btn-join">Join Room</button></div>
+    </div>
+    <div class="row"><button id="btn-solo">Play Solo with Bots</button>
+      <select id="sel-solo" aria-label="Number of players"><option value="2">vs 1 bot</option><option value="3">vs 2 bots</option><option value="4" selected>vs 3 bots</option></select>
+    </div>
+    <div id="offline-note" class="note hidden">This is the solo preview. Multiplayer rooms open when the game runs on its server.</div>
+    <div id="home-msg" class="msg"></div>
+    <details class="howto">
+      <summary>How to play</summary>
+      <ul>
+        <li>Roll the dice (<kbd>Space</kbd> or the button). A <b>6</b> gives you another roll (up to two in a row).</li>
+        <li><b class="c-v">Ladders are virtues</b>: land at the foot of one and climb.</li>
+        <li><b class="c-x">Snakes are vices</b>: land on a snake's mouth and you slide down to its tail. Name the virtue that overcomes that vice to earn a <b>punya</b> lotus ✿.</li>
+        <li><b>Satsang</b>: land on a square where another seeker stands and everyone there receives a punya ✿ (up to two each).</li>
+        <li>Each <b>punya</b> gives you a <b>bonus roll</b> right after your move.</li>
+        <li>Reach <b>Moksha</b> (square 100) with an exact roll. Extra steps bounce you back.</li>
+      </ul>
+    </details>
+  </div>
+</div>
+
+<div id="screen-room" class="screen hidden">
+  <div class="card room">
+    <div class="room-head">
+      <div class="label">Room code</div>
+      <div id="room-code" class="code">----</div>
+      <button id="btn-copy">Copy invite link</button>
+    </div>
+    <ul id="room-list" class="room-list"></ul>
+    <div class="host-only">
+      <label for="sel-total">Fill empty seats with bots up to</label>
+      <select id="sel-total"><option value="2">2 players</option><option value="3">3 players</option><option value="4">4 players</option></select>
+      <div class="row"><button id="btn-start" class="primary">Begin the Journey</button></div>
+    </div>
+    <div class="guest-only note">Waiting for the host to begin…</div>
+    <div id="room-msg" class="msg"></div>
+    <button id="btn-leave" class="link">Leave room</button>
+  </div>
+</div>
+
+<div id="screen-end" class="screen hidden">
+  <div class="card end" id="end-body"></div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/shared/engine.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/dice.js"></script>
+<script src="js/board.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
